@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#f59e0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><circle cx='256' cy='256' r='230' fill='%23f59e0b'/><path d='M176 156l80 0 0 120c0 22 18 40 40 40l0 0c22 0 40-18 40-40l0-120 80 0' fill='none' stroke='%23fff' stroke-width='16' stroke-linecap='round' stroke-linejoin='round'/><line x1='216' y1='196' x2='296' y2='276' stroke='%23ef4444' stroke-width='16' stroke-linecap='round'/><line x1='296' y1='196' x2='216' y2='276' stroke='%23ef4444' stroke-width='16' stroke-linecap='round'/></svg>">
+<title>Beer O'Clock — 90 Dias</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0f0f13;color:#e4e4e7;min-height:100vh;min-height:100dvh;-webkit-font-smoothing:antialiased}
+.container{max-width:480px;margin:0 auto;padding:16px}
+header{text-align:center;padding:24px 0 16px}
+header h1{font-size:26px;font-weight:700;background:linear-gradient(135deg,#f59e0b,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+header p{color:#a1a1aa;font-size:13px;margin-top:2px}
+
+.card{background:#18181b;border-radius:14px;padding:16px;margin-bottom:12px;border:1px solid #27272a}
+.card-title{font-size:11px;font-weight:600;color:#a1a1aa;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.stat{background:#18181b;border-radius:12px;padding:12px 8px;text-align:center;border:1px solid #27272a}
+.stat-v{font-size:24px;font-weight:700}
+.stat-l{font-size:10px;color:#a1a1aa;margin-top:1px;line-height:1.2}
+.stat.gold .stat-v{color:#f59e0b}
+.stat.green .stat-v{color:#22c55e}
+.stat.purple .stat-v{color:#a855f7}
+
+.progress-days{display:flex;gap:3px;flex-wrap:wrap;margin-top:8px}
+.pday{width:20px;height:20px;border-radius:4px;background:#27272a;font-size:8px;display:flex;align-items:center;justify-content:center;color:#52525b;font-weight:600;transition:all .2s}
+.pday.today{border:2px solid #f59e0b;color:#f59e0b}
+.pday.done{background:#22c55e;color:#0f0f13}
+.pday.past{background:#1a1a2e;color:#3f3f46}
+
+.today-card .plan{background:#1a1a2e;border-radius:10px;padding:14px;margin-top:8px}
+.today-card .plan .e{font-size:22px;margin-right:8px}
+.today-card .plan .a{font-size:14px;font-weight:600;line-height:1.4}
+.today-card .plan .w{font-size:12px;color:#a1a1aa;margin-top:6px;line-height:1.4}
+
+.btn{width:100%;padding:14px;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;transition:all .2s;margin-top:8px}
+.btn-gold{background:#f59e0b;color:#0f0f13}
+.btn-gold:active{background:#d97706;transform:scale(.98)}
+.btn-green{background:#22c55e;color:#0f0f13}
+.btn-green:active{background:#16a34a}
+.btn:disabled{opacity:.5;pointer-events:none}
+
+.week-list{list-style:none}
+.week-list li{padding:8px 0;border-bottom:1px solid #27272a;font-size:13px;display:flex;align-items:start;gap:8px;line-height:1.4}
+.week-list li:last-child{border:none}
+.week-list .de{color:#f59e0b;font-weight:600;min-width:28px;text-align:center;font-size:16px}
+
+.timer-section{text-align:center}
+.timer-d{font-size:56px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:2px;color:#f59e0b;margin:8px 0;line-height:1}
+.timer-btn{padding:10px 32px;border:1px solid #27272a;background:#18181b;color:#e4e4e7;border-radius:8px;font-size:14px;cursor:pointer;transition:all .2s}
+.timer-btn:active{background:#27272a}
+.timer-btn.run{border-color:#f59e0b;color:#f59e0b}
+
+.pot-section{text-align:center}
+.pot-v{font-size:40px;font-weight:700;color:#22c55e;margin:8px 0;line-height:1}
+.pot-actions{display:flex;gap:8px;justify-content:center}
+.pot-btn{padding:10px 24px;border:1px solid #27272a;background:#18181b;color:#e4e4e7;border-radius:8px;font-size:14px;cursor:pointer;transition:all .2s;min-width:80px}
+.pot-btn:active{background:#27272a}
+.pot-btn.red{color:#ef4444;border-color:#ef4444}
+.pot-btn.red:active{background:#ef4444;color:#fff}
+
+.time-ctx{font-size:12px;color:#f59e0b;margin-top:6px;padding:8px 10px;background:#1a1a2e;border-radius:8px;text-align:center}
+
+footer{text-align:center;padding:24px 0 32px;color:#52525b;font-size:11px;line-height:1.5}
+
+.splash{position:fixed;inset:0;background:#0f0f13;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;transition:opacity .5s}
+.splash.hide{opacity:0;pointer-events:none}
+.splash h2{font-size:32px;margin-bottom:8px}
+.splash p{color:#a1a1aa;font-size:14px}
+</style>
+</head>
+<body>
+<div class="splash" id="splash">
+  <h2>🍺→🚫</h2>
+  <p>Beer O'Clock — 90 Dias</p>
+</div>
+
+<div class="container" id="app">
+  <header>
+    <h1>🍺→🚫 Beer O'Clock</h1>
+    <p>90 dias sem álcool — um dia de cada vez</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat gold"><div class="stat-v" id="streak">0</div><div class="stat-l">Dias<br>seguidos</div></div>
+    <div class="stat green"><div class="stat-v" id="total">0</div><div class="stat-l">Dias<br>sóbrios</div></div>
+    <div class="stat purple"><div class="stat-v" id="potVal">R$0</div><div class="stat-l">No<br>pote</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Progresso — 90 dias</div>
+    <div class="progress-days" id="grid"></div>
+  </div>
+
+  <div class="card today-card" id="todayCard">
+    <div class="card-title" id="todayTitle">Hoje</div>
+    <div id="todayPlan"></div>
+    <button class="btn btn-gold" id="checkinBtn">✅ Marcar como concluído (+R$10)</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Plano da Semana</div>
+    <ul class="week-list" id="weekPlan"></ul>
+  </div>
+
+  <div class="card timer-section">
+    <div class="card-title">Regra dos 10 Minutos</div>
+    <div class="timer-d" id="timerD">10:00</div>
+    <button class="timer-btn" id="timerBtn">Iniciar</button>
+  </div>
+
+  <div class="card pot-section">
+    <div class="card-title">Pote do Reforço</div>
+    <div class="pot-v" id="potD">R$0</div>
+    <div class="pot-actions">
+      <button class="pot-btn" id="potAdd">+R$10</button>
+      <button class="pot-btn red" id="potSub">-R$10</button>
+    </div>
+  </div>
+
+  <footer>
+    Criado pelo Council of High Intelligence<br>
+    Você consegue. Um dia de cada vez.
+  </footer>
+</div>
+
+<script>
+const KEY = 'boclock';
+const plan = [
+  {d:'Seg',e:'🚶',a:'Caminhada 20 min + água c/ limão e gelo',w:'Troque o ambiente. Dopamina do movimento substitui a do álcool.'},
+  {d:'Ter',e:'🏋️',a:'Academia ou treino 25 min + água gelada',w:'Cansaço físico substitui o relaxar bebendo. Endorfina > álcool.'},
+  {d:'Qua',e:'🍵',a:'Chá gelado + ler 15 min na varanda/sofá',w:'Mesmo ritual de transição sem álcool. O copo na mão + pausa.'},
+  {d:'Qui',e:'📞',a:'Ligar pra alguém 10 min durante caminhada',w:'Conexão social SÓbria. Conversa substitui o bar.'},
+  {d:'Sex',e:'🍽️',a:'Jantar diferente ou sair pra comer fora',w:'⚠️ Perigo. Troque o bar por um restaurante. Ambiente novo.'},
+  {d:'Sáb',e:'🎮',a:'Hobby ativo — game, cozinhar, ouvir música',w:'Ocupar as mãos e a cabeça. Criação > consumo.'},
+  {d:'Dom',e:'📋',a:'Preparar a semana (comida, planner, organizar)',w:'Semana organizada como recompensa. Produtividade como prazer.'}
+];
+
+function load(){
+  try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d.s)d.s=new Date(d.s);return d}}catch(e){}
+  return{s:new Date(),d:{},p:0};
+}
+function save(d){localStorage.setItem(KEY,JSON.stringify(d))}
+function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function weekdayName(){return['Dom','Seg','Ter','Qua','Qui','Sex','Sab'][new Date().getDay()]}
+
+function calcStreak(data){
+  let s=0;const t=new Date();t.setHours(0,0,0,0);
+  if(!data.d[todayKey()])return 0;
+  for(let i=0;i<365;i++){const d=new Date(t);d.setDate(d.getDate()-i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(data.d[k])s++;else break}
+  return s;
+}
+
+function render(){
+  const data=load(),tk=todayKey(),done=data.d[tk]===true;
+  const streak=calcStreak(data),total=Object.values(data.d).filter(Boolean).length;
+
+  document.getElementById('streak').textContent=streak;
+  document.getElementById('total').textContent=total;
+  document.getElementById('potVal').textContent='R$'+data.p;
+
+  // grid 90
+  const grid=document.getElementById('grid');grid.innerHTML='';
+  const start=new Date(data.s);
+  for(let i=0;i<90;i++){
+    const d=new Date(start);d.setDate(d.getDate()+i);
+    const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const dot=document.createElement('div');dot.className='pday';
+    if(k===tk)dot.classList.add('today');
+    else if(data.d[k])dot.classList.add('done');
+    else if(d<new Date())dot.classList.add('past');
+    dot.textContent=i+1;grid.appendChild(dot);
+  }
+
+  // today
+  const wd=weekdayName(),p=plan.find(x=>x.d===wd)||plan[0];
+  const h=new Date().getHours();
+  let ctx='';
+  if(h>=17&&h<=20)ctx='🔔 HORA DO BEER O\'CLOCK! Hora de fazer o substituto.';
+  else if(h>20)ctx='✅ Passou do horário crítico? Se sim, parabéns!';
+  else ctx='☀️ Ainda não são 18h. Prepare o substituto de hoje.';
+
+  document.getElementById('todayTitle').textContent='Hoje — '+wd;
+  document.getElementById('todayPlan').innerHTML=
+    '<div class="plan"><div class="a"><span class="e">'+p.e+'</span>'+p.a+'</div><div class="w">'+p.w+'</div></div>'+
+    '<div class="time-ctx">'+ctx+'</div>';
+
+  const btn=document.getElementById('checkinBtn');
+  if(done){btn.textContent='✅ Hoje concluído!';btn.className='btn btn-green';btn.disabled=true}
+  else{btn.textContent='✅ Marcar como concluído (+R$10)';btn.className='btn btn-gold';btn.disabled=false}
+
+  // week plan
+  const wEl=document.getElementById('weekPlan');
+  wEl.innerHTML=plan.map(x=>'<li><span class="de">'+x.e+'</span><span><strong>'+x.d+':</strong> '+x.a+'</span></li>').join('');
+
+  // pot
+  document.getElementById('potD').textContent='R$'+data.p;
+}
+
+document.getElementById('checkinBtn').addEventListener('click',()=>{
+  const data=load(),tk=todayKey();
+  if(data.d[tk])return;
+  data.d[tk]=true;data.p=(data.p||0)+10;save(data);render();
+});
+
+document.getElementById('potAdd').addEventListener('click',()=>{
+  const d=load();d.p=(d.p||0)+10;save(d);render();
+});
+document.getElementById('potSub').addEventListener('click',()=>{
+  const d=load();d.p=Math.max(0,(d.p||0)-10);save(d);render();
+});
+
+// timer
+let ti=null,tr=false,ts=600;
+const tD=document.getElementById('timerD'),tB=document.getElementById('timerBtn');
+function upd(){const m=Math.floor(ts/60),s=ts%60;tD.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');if(ts===0){clearInterval(ti);tr=false;tB.textContent='Acabou! A vontade passou?';tB.className='timer-btn';tB.style.borderColor='#22c55e';tB.style.color='#22c55e'}}
+tB.addEventListener('click',()=>{
+  if(tr){clearInterval(ti);tr=false;tB.textContent='Continuar';tB.className='timer-btn';return}
+  if(ts===0){ts=600;upd();tB.style.borderColor='#27272a';tB.style.color='#e4e4e7'}
+  tr=true;tB.textContent='⏸️ Pausar';tB.className='timer-btn run';
+  ti=setInterval(()=>{if(ts>0){ts--;upd()}else{clearInterval(ti);tr=false;tB.textContent='Reiniciar';tB.className='timer-btn';tB.style.borderColor='#22c55e';tB.style.color='#22c55e'}},1000);
+});
+upd();
+
+// splash
+setTimeout(()=>document.getElementById('splash').classList.add('hide'),600);
+
+// register sw
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+render();
+</script>
+</body>
+</html>
